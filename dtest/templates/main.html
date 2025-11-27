@@ -37,6 +37,7 @@
                 <th>内存</th>
                 <th>CPU</th>
                 <th>描述</th>
+                <th>操作</th>
               </tr>
             </thead>
             <tbody>
@@ -49,6 +50,7 @@
                 <td>{{ host.mem }}</td>
                 <td>{{ host.cpu }}</td>
                 <td>{{ host.desc }}</td>
+                <td><a href="{% url 'edit' host.id %}" class="btn btn-warning btn-xs">编辑</a></td>
                
               </tr>
               {% endfor %}

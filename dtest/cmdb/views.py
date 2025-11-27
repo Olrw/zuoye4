@@ -1,5 +1,5 @@
 from multiprocessing import reducer
-from django.shortcuts import render, HttpResponse, redirect
+from django.shortcuts import render, HttpResponse, redirect, get_object_or_404
 from .models import Host
 from .form import HostForm
 
@@ -22,3 +22,15 @@ def add(request):
     else:
         form = HostForm()
     return render(request, 'add.html', {'form': form})
+
+
+def edit(request, pk):
+    host = get_object_or_404(Host, pk=pk)
+    if request.method == "POST":
+        form = HostForm(request.POST, instance=host)
+        if form.is_valid():
+            form.save()
+            return redirect('index')
+    else:
+        form = HostForm(instance=host)
+    return render(request, 'edit.html', {'form': form})
