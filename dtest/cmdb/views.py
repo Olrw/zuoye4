@@ -1,17 +1,14 @@
 from multiprocessing import reducer
-from django.shortcuts import render, HttpResponse, redirect, get_object_or_404
+from django.shortcuts import render, HttpResponse, redirect
+from django.views.decorators.http import require_POST
 from .models import Host
 from .form import HostForm
-
-
 
 # Create your views here.
 def index(request):
     hosts = Host.objects.all()
     
     return render(request, "main.html", {"host_list": hosts})  
-
-
 
 def add(request):
     if request.method == "POST":
@@ -25,7 +22,7 @@ def add(request):
 
 
 def edit(request, pk):
-    host = get_object_or_404(Host, pk=pk)
+    host = Host.objects.get(pk=pk)
     if request.method == "POST":
         form = HostForm(request.POST, instance=host)
         if form.is_valid():
@@ -33,4 +30,12 @@ def edit(request, pk):
             return redirect('index')
     else:
         form = HostForm(instance=host)
-    return render(request, 'edit.html', {'form': form})
+    return render(request, 'edit.html', {'form': form,'host':host})
+
+
+
+@require_POST
+def delete(request, pk):
+    host = Host.objects.get(pk=pk)
+    host.delete()
+    return redirect('index')
