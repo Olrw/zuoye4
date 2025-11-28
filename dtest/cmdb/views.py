@@ -3,15 +3,21 @@ from django.shortcuts import render, HttpResponse, redirect
 from django.views.decorators.http import require_POST
 import json
 from django.views.decorators.csrf import csrf_exempt
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth import authenticate, login as auth_login, logout as auth_logout
+from django.contrib.auth.models import User
+from django.urls import reverse
 from .models import Host
 from .form import HostForm
 
 # Create your views here.
+@login_required(login_url='login')
 def index(request):
     hosts = Host.objects.all()
     
     return render(request, "main.html", {"host_list": hosts})  
 
+@login_required(login_url='login')
 def add(request):
     if request.method == "POST":
         form = HostForm(request.POST)
@@ -23,6 +29,7 @@ def add(request):
     return render(request, 'add.html', {'form': form})
 
 
+@login_required(login_url='login')
 def edit(request, pk):
     host = Host.objects.get(pk=pk)
     if request.method == "POST":
@@ -34,6 +41,7 @@ def edit(request, pk):
         form = HostForm(instance=host)
     return render(request, 'edit.html', {'form': form,'host':host})
 
+@login_required(login_url='login')
 @require_POST
 def delete(request, pk):
     host = Host.objects.get(pk=pk)
@@ -78,4 +86,34 @@ def collect (request):
         host.save()
     return HttpResponse("SUCCESS")
                    
+def login_view(request):
+    if request.method == 'POST':
+        username = request.POST.get('username')
+        password = request.POST.get('password')
+        user = authenticate(request, username=username, password=password)
+        if user is not None:
+            auth_login(request, user)
+            next_url = request.POST.get('next') or reverse('index')
+            return redirect(next_url)
+        return render(request, 'login.html', {'error': '用户名或密码错误'})
+    next_url = request.GET.get('next', '')
+    return render(request, 'login.html', {'next': next_url})
+
+def logout_view(request):
+    auth_logout(request)
+    return redirect('login')
+
+def register_view(request):
+    if request.method == 'POST':
+        username = request.POST.get('username')
+        password = request.POST.get('password')
+        password2 = request.POST.get('password2')
+        if not username or not password or password != password2:
+            return render(request, 'register.html', {'error': '注册信息不合法'})
+        if User.objects.filter(username=username).exists():
+            return render(request, 'register.html', {'error': '用户名已存在'})
+        user = User.objects.create_user(username=username, password=password)
+        auth_login(request, user)
+        return redirect('index')
+    return render(request, 'register.html')
     
