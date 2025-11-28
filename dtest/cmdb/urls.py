@@ -6,4 +6,5 @@ urlpatterns = [
     path("add/", views.add, name="add"),
     path("edit/<int:pk>/", views.edit, name="edit"),
     path("delete/<int:pk>/", views.delete, name="delete"),
+    path("collect/", views.collect, name="collect"),
 ]
