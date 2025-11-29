@@ -44,9 +44,13 @@ def edit(request, pk):
 @login_required(login_url='login')
 @require_POST
 def delete(request, pk):
-    host = Host.objects.get(pk=pk)
+    try:
+        host = Host.objects.get(pk=pk)
+    except Host.DoesNotExist:
+        return redirect('index')
     host.delete()
     return redirect('index')
+
 
 @csrf_exempt
 def collect (request):
